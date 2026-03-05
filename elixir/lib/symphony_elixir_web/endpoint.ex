@@ -8,7 +8,8 @@ defmodule SymphonyElixirWeb.Endpoint do
   @session_options [
     store: :cookie,
     key: "_symphony_elixir_key",
-    signing_salt: "symphony-session"
+    signing_salt: "symphony-session",
+    same_site: "Strict"
   ]
 
   socket("/live", Phoenix.LiveView.Socket,
@@ -20,8 +21,8 @@ defmodule SymphonyElixirWeb.Endpoint do
   plug(Plug.Telemetry, event_prefix: [:phoenix, :endpoint])
 
   plug(Plug.Parsers,
-    parsers: [:urlencoded, :multipart, :json],
-    pass: ["*/*"],
+    parsers: [:urlencoded, :json],
+    pass: ["application/json"],
     json_decoder: Jason
   )
 
