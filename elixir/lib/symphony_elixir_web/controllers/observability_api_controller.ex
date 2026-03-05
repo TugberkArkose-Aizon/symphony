@@ -13,8 +13,18 @@ defmodule SymphonyElixirWeb.ObservabilityApiController do
     json(conn, Presenter.state_payload(orchestrator(), snapshot_timeout_ms()))
   end
 
+  @issue_identifier_pattern ~r/\A[a-zA-Z0-9._-]+\z/
+
   @spec issue(Conn.t(), map()) :: Conn.t()
   def issue(conn, %{"issue_identifier" => issue_identifier}) do
+    if Regex.match?(@issue_identifier_pattern, issue_identifier) do
+      do_issue(conn, issue_identifier)
+    else
+      error_response(conn, 400, "invalid_identifier", "Invalid issue identifier format")
+    end
+  end
+
+  defp do_issue(conn, issue_identifier) do
     case Presenter.issue_payload(issue_identifier, orchestrator(), snapshot_timeout_ms()) do
       {:ok, payload} ->
         json(conn, payload)
